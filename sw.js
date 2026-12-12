@@ -6,7 +6,7 @@
  * SETIAP KALI MENGUBAH FILE APLIKASI: naikkan angka VERSI di bawah (mis. 'v2' jadi 'v3'),
  * supaya HP mengambil file baru. Nota di antrean TIDAK hilang saat versi naik (disimpan di IndexedDB).
  */
-const VERSI = 'kokoro-pos-v1';
+const VERSI = 'kokoro-pos-v2';
 const FILE_APP = ['./', './index.html', './app.js', './antrean.js', './qrcode.js', './config.js', './manifest.json',
   './ikon-192.png', './ikon-512.png', './ikon-maskable-512.png'];
 

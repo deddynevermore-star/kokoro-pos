@@ -101,13 +101,16 @@ async function simpanAlamat() {
     simpanLokal('kokoro_users', JSON.stringify(users));
     await Antrean.kvSet('api', u);
     if (lama && lama !== u) { simpanLokal('kokoro_token', null); simpanLokal('kokoro_master', null); }
+    if (mintaAtur()) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
     el('hal-setup').classList.add('hidden');
     isiPengguna(users);
     el('hal-login').classList.remove('hidden');
   } catch (e) { simpanLokal('kokoro_api', lama); tanganiErr(e, el('setup-err')); }
   loading(false);
 }
-function gantiAlamat() { if (confirm('Ganti alamat POS? Hanya owner.')) tampilSetup(); }
+// v1.0: tautan "ganti alamat POS" dihapus dari layar login supaya kasir tidak bisa mengubahnya.
+// Owner mengganti alamat dengan membuka https://deddynevermore-star.github.io/kokoro-pos/?atur di Chrome HP itu.
+function mintaAtur() { return /[?&]atur\b/.test(location.search); }
 
 // ---------- LOGIN ----------
 function isiPengguna(users) {
@@ -123,10 +126,12 @@ function simpanSesiLokal() {
   simpanLokal('kokoro_master', JSON.stringify({ user: S.user, m: S.m, shift: S.shift }));
 }
 async function mulai() {
-  el('mode-app').classList.toggle('hidden', !MODE_APP);
-  if (MODE_APP && !alamatApi()) { tampilSetup(); return; }
-  Antrean.kvSet('api', alamatApi()).catch(() => {});
-  mulaiPengirim();
+  if (alamatApi()) {
+    // Antrean nota tetap dikirim walau owner sedang membuka layar ganti alamat (?atur).
+    Antrean.kvSet('api', alamatApi()).catch(() => {});
+    mulaiPengirim();
+  }
+  if (MODE_APP && (!alamatApi() || mintaAtur())) { tampilSetup(); return; }
   const usersLokal = bacaJson('kokoro_users');
   const t = bacaLokal('kokoro_token');
   const simpanan = bacaJson('kokoro_master');
