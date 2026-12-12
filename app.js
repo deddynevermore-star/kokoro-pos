@@ -112,6 +112,28 @@ async function simpanAlamat() {
 // Owner mengganti alamat dengan membuka https://deddynevermore-star.github.io/kokoro-pos/?atur di Chrome HP itu.
 function mintaAtur() { return /[?&]atur\b/.test(location.search); }
 
+// ---------- PASANG APLIKASI DI LAYAR HP ----------
+// Chrome memberi event beforeinstallprompt bila aplikasi bisa diinstal. Tombol "Instal" muncul di bawah layar.
+// Bila Chrome tidak memberi event (bukan Chrome, sudah terpasang, atau dibuka dari WhatsApp), di layar login ada petunjuk menu.
+let promptInstal = null;
+function sudahTerpasang() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function renderInstal() {
+  const b = el('bar-instal'), i = el('instal-info');
+  if (b) b.classList.toggle('hidden', !promptInstal || sudahTerpasang() || bacaLokal('kokoro_tutup_instal') === hariIni());
+  if (i) i.classList.toggle('hidden', sudahTerpasang() || !!promptInstal);
+}
+async function instalApp() {
+  if (!promptInstal) return;
+  const p = promptInstal;
+  p.prompt();
+  try { await p.userChoice; } catch (e) { }
+  promptInstal = null;
+  renderInstal();
+}
+function tutupInstal() { simpanLokal('kokoro_tutup_instal', hariIni()); renderInstal(); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstal = e; renderInstal(); });
+window.addEventListener('appinstalled', () => { promptInstal = null; renderInstal(); });
+
 // ---------- LOGIN ----------
 function isiPengguna(users) {
   const pilih = el('login-user').value;
@@ -126,6 +148,7 @@ function simpanSesiLokal() {
   simpanLokal('kokoro_master', JSON.stringify({ user: S.user, m: S.m, shift: S.shift }));
 }
 async function mulai() {
+  renderInstal();
   if (alamatApi()) {
     // Antrean nota tetap dikirim walau owner sedang membuka layar ganti alamat (?atur).
     Antrean.kvSet('api', alamatApi()).catch(() => {});
