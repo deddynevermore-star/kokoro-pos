@@ -676,10 +676,27 @@ async function simpan() {
 let timerKirim = null;
 function mulaiPengirim() {
   if (timerKirim) return;
-  timerKirim = setInterval(() => { if (S.antre.antre) kirimAntrean(); }, 20000);
-  window.addEventListener('online', () => kirimAntrean());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) kirimAntrean(); });
+  timerKirim = setInterval(() => { if (S.antre.antre) kirimAntrean(); segarkanShift(); }, 20000);
+  window.addEventListener('online', () => { kirimAntrean(); segarkanShift(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { kirimAntrean(); segarkanShift(); } });
   updAntrean();
+}
+/**
+ * Status shift diperbarui diam-diam tiap 2 menit (saat online & aplikasi terbuka).
+ * Supaya HP yang terbuka lama tidak memasukkan nota ke shift yang sudah ditutup HP lain
+ * (mis. shift kedua di hari yang sama dibuka dari HP owner).
+ */
+let waktuCekShift = 0;
+async function segarkanShift() {
+  if (!S.token || !S.user || !navigator.onLine || document.hidden || Date.now() - waktuCekShift < 120000) return;
+  waktuCekShift = Date.now();
+  try {
+    const sh = await panggil('statusShift', S.token);
+    if (!sh || !S.user) return;
+    S.shift = sh;
+    simpanSesiLokal();
+    renderShiftInfo();
+  } catch (e) { /* offline / server sibuk: coba lagi nanti */ }
 }
 async function kirimAntrean() {
   try {
